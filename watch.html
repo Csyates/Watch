@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d14" />
+  <meta name="theme-color" content="#070a10" />
   <title>THW ↔ TYS Watch</title>
   <style>
     :root {
-      --bg: #090d14;
+      --bg: #070a10;
       --card: #121926;
-      --card-2: #192335;
-      --border: #25334a;
-      --text: #f4f7fb;
-      --muted: #8fa1bc;
+      --card-2: #1b2638;
+      --border: #2a3952;
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --accent: #38bdf8;
       --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
+      --warn: #fbbf24;
+      --bad: #f87171;
     }
 
     * {
@@ -34,12 +34,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Circular safe-area framing for round watch screens */
     .watch-frame {
       width: 100%;
       max-width: 450px;
       margin: 0 auto;
-      padding: 28px 22px 44px;
+      padding: 20px 18px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .header {
@@ -50,14 +52,14 @@
     .route-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
+      padding: 7px 16px;
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      color: var(--text);
       cursor: pointer;
     }
 
@@ -66,73 +68,52 @@
     }
 
     .sync-line {
-      font-size: 0.68rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 4px;
-    }
-
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .mini-btn {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mini-btn.active {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.16);
+      font-weight: 600;
     }
 
     .notice {
+      width: 100%;
       text-align: center;
-      font-size: 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
       color: #fde68a;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       border-radius: 12px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       margin-bottom: 8px;
       display: none;
     }
 
     .notice.err {
       color: #fecaca;
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
     }
 
     .list {
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
     }
 
     .row {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .row.cancel {
-      border-color: rgba(239, 68, 68, 0.45);
+      border-color: rgba(248, 113, 113, 0.55);
     }
 
     .left {
@@ -140,15 +121,16 @@
     }
 
     .time {
-      font-size: 1.05rem;
+      font-size: 1.55rem;
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
     }
 
     .status {
-      font-size: 0.68rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -161,73 +143,55 @@
     .plat {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 5px 8px;
+      border-radius: 12px;
+      padding: 7px 11px;
       text-align: center;
-      min-width: 42px;
+      min-width: 52px;
       flex-shrink: 0;
     }
 
     .plat-k {
-      font-size: 0.55rem;
+      font-size: 0.65rem;
       color: var(--muted);
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.04em;
     }
 
     .plat-v {
-      font-size: 0.92rem;
+      font-size: 1.2rem;
       font-weight: 800;
       line-height: 1.1;
+      margin-top: 1px;
     }
 
     .empty {
       text-align: center;
-      font-size: 0.76rem;
+      font-size: 0.9rem;
+      font-weight: 600;
       color: var(--muted);
       background: var(--card);
       border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 14px 10px;
+      border-radius: 16px;
+      padding: 18px 12px;
     }
 
     .footer-actions {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 11px;
     }
 
-    .settings-box {
-      display: none;
-      background: var(--card);
+    .mini-btn {
+      background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 0.72rem;
-    }
-
-    .settings-box.open {
-      display: block;
-    }
-
-    .settings-box input[type="password"] {
-      width: 100%;
-      margin: 6px 0 8px;
-      padding: 7px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
       color: var(--text);
-      font-size: 0.75rem;
-    }
-
-    .chk {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -242,44 +206,21 @@
       <div id="syncText" class="sync-line">Loading…</div>
     </div>
 
-    <div class="controls">
-      <button id="nextBtn" class="mini-btn active" type="button">Next</button>
-      <button id="winBtn" class="mini-btn" type="button">13:00–16:30</button>
-      <button id="allBtn" class="mini-btn" type="button">All</button>
-    </div>
-
     <div id="notice" class="notice"></div>
     <div id="list" class="list"></div>
 
     <div class="footer-actions">
-      <button id="refreshBtn" class="mini-btn" type="button">↻ Sync</button>
-      <button id="gearBtn" class="mini-btn" type="button">⚙ Key/Demo</button>
-    </div>
-
-    <div id="settingsBox" class="settings-box">
-      <div class="chk">
-        <span>Demo Mode</span>
-        <input id="demoChk" type="checkbox" />
-      </div>
-      <label for="keyInp">RailFeed API Key</label>
-      <input id="keyInp" type="password" autocomplete="off" />
-      <div style="display:flex; gap:6px; justify-content:flex-end;">
-        <button id="saveBtn" class="mini-btn active" type="button">Save</button>
-      </div>
+      <button id="refreshBtn" class="mini-btn" type="button">↻ Refresh</button>
     </div>
   </div>
 
   <script>
-    const DEFAULT_KEY = "rf_ebff3a32283eff559cb1e8bf0315e0188662f5937467c635";
+    const API_KEY = "rf_ebff3a32283eff559cb1e8bf0315e0188662f5937467c635";
     const API_BASE = "https://railfeed.co.uk";
 
     const state = {
       from: new Date().getHours() >= 12 ? "TYS" : "THW",
       to: new Date().getHours() >= 12 ? "THW" : "TYS",
-      mode: new Date().getHours() >= 12 ? "window" : "next", // "next" | "window"
-      directOnly: true,
-      demo: localStorage.getItem("watch_demo") === "true",
-      apiKey: localStorage.getItem("watch_rf_key") || DEFAULT_KEY,
       directCache: {}
     };
 
@@ -304,10 +245,6 @@
     function updateUI() {
       document.getElementById("fromCrs").textContent = state.from;
       document.getElementById("toCrs").textContent = state.to;
-      document.getElementById("nextBtn").classList.toggle("active", state.mode === "next");
-      document.getElementById("winBtn").classList.toggle("active", state.mode === "window");
-      document.getElementById("allBtn").classList.toggle("active", !state.directOnly);
-      document.getElementById("allBtn").textContent = state.directOnly ? "Direct" : "All";
     }
 
     function parseStatus(svc) {
@@ -331,26 +268,11 @@
       return svc.actual_platform || svc.platform || "—";
     }
 
-    function getDemoData() {
-      if (state.from === "THW") {
-        return [
-          { time: "07:12", status: "On time", cls: "ok", plat: "1", cancel: false },
-          { time: "07:27", status: "Exp 07:31 (+4m)", cls: "late", plat: "1", cancel: false },
-          { time: "07:42", status: "On time", cls: "ok", plat: "1", cancel: false }
-        ];
-      }
-      return [
-        { time: "13:08", status: "On time", cls: "ok", plat: "2", cancel: false },
-        { time: "13:38", status: "Exp 13:41 (+3m)", cls: "late", plat: "2", cancel: false },
-        { time: "14:08", status: "On time", cls: "ok", plat: "2", cancel: false }
-      ];
-    }
-
     async function getDirectUids(from, to) {
       const k = `${from}->${to}`;
       if (state.directCache[k]) return state.directCache[k];
       const res = await fetch(`${API_BASE}/api/services?from=${from}&to=${to}`, {
-        headers: { "X-Api-Key": state.apiKey }
+        headers: { "X-Api-Key": API_KEY }
       });
       if (!res.ok) return {};
       const data = await res.json();
@@ -363,16 +285,14 @@
     }
 
     async function fetchTrains() {
-      const params = new URLSearchParams({ crs: state.from, type: "departures" });
-      if (state.mode === "window") {
-        params.set("time_from", "13:00");
-        params.set("time_to", "16:30");
-      } else {
-        params.set("hours", "3");
-      }
+      const params = new URLSearchParams({
+        crs: state.from,
+        type: "departures",
+        hours: "4"
+      });
 
       const res = await fetch(`${API_BASE}/api/live_board?${params}`, {
-        headers: { "X-Api-Key": state.apiKey }
+        headers: { "X-Api-Key": API_KEY }
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -385,7 +305,7 @@
 
       for (const svc of (data.services || [])) {
         const isDirect = Boolean(directMap[svc.uid]) || svc.destination_crs === state.to;
-        if (state.directOnly && !isDirect) continue;
+        if (!isDirect) continue;
         const st = parseStatus(svc);
         out.push({
           time: shortHM(svc.scheduled_departure || svc.public_departure),
@@ -394,14 +314,15 @@
           plat: pickPlat(svc),
           cancel: st.cancelled
         });
+        if (out.length === 2) break;
       }
-      return state.mode === "next" ? out.slice(0, 4) : out.slice(0, 6);
+      return out;
     }
 
     function renderRows(rows) {
       const list = document.getElementById("list");
       if (!rows.length) {
-        list.innerHTML = `<div class="empty">No ${state.directOnly ? "direct " : ""}trains ${state.from}→${state.to}</div>`;
+        list.innerHTML = `<div class="empty">No direct trains<br>${state.from} → ${state.to}</div>`;
         return;
       }
       list.innerHTML = rows.map(r => `
@@ -421,29 +342,14 @@
     async function refresh() {
       updateUI();
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-      if (state.demo) {
-        setNotice("Demo data");
-        renderRows(getDemoData());
-        document.getElementById("syncText").textContent = `Demo · ${now}`;
-        return;
-      }
-
-      if (!state.apiKey) {
-        setNotice("Add API key in ⚙", true);
-        renderRows([]);
-        document.getElementById("syncText").textContent = `No key · ${now}`;
-        return;
-      }
-
       try {
         setNotice("");
         const rows = await fetchTrains();
         renderRows(rows);
-        document.getElementById("syncText").textContent = `Live · ${now}`;
+        document.getElementById("syncText").textContent = `Updated ${now}`;
       } catch (e) {
         setNotice(e.message, true);
-        document.getElementById("syncText").textContent = `Err · ${now}`;
+        document.getElementById("syncText").textContent = `Error · ${now}`;
       }
     }
 
@@ -451,43 +357,10 @@
       const oldFrom = state.from;
       state.from = state.to;
       state.to = oldFrom;
-      state.mode = state.from === "TYS" ? "window" : "next";
-      refresh();
-    });
-
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      state.mode = "next";
-      refresh();
-    });
-
-    document.getElementById("winBtn").addEventListener("click", () => {
-      state.mode = "window";
-      refresh();
-    });
-
-    document.getElementById("allBtn").addEventListener("click", () => {
-      state.directOnly = !state.directOnly;
       refresh();
     });
 
     document.getElementById("refreshBtn").addEventListener("click", refresh);
-
-    const box = document.getElementById("settingsBox");
-    document.getElementById("gearBtn").addEventListener("click", () => {
-      document.getElementById("demoChk").checked = state.demo;
-      document.getElementById("keyInp").value = state.apiKey;
-      box.classList.toggle("open");
-    });
-
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      state.demo = document.getElementById("demoChk").checked;
-      state.apiKey = document.getElementById("keyInp").value.trim();
-      state.directCache = {};
-      localStorage.setItem("watch_demo", String(state.demo));
-      localStorage.setItem("watch_rf_key", state.apiKey);
-      box.classList.remove("open");
-      refresh();
-    });
 
     refresh();
     setInterval(refresh, 60000);
