@@ -68,7 +68,7 @@
     }
 
     .sync-line {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-top: 4px;
       font-weight: 600;
@@ -203,7 +203,7 @@
         <span>⇄</span>
         <span id="toCrs" class="crs">TYS</span>
       </button>
-      <div id="syncText" class="sync-line">Loading…</div>
+      <div id="syncText" class="sync-line">Locating…</div>
     </div>
 
     <div id="notice" class="notice"></div>
@@ -218,11 +218,67 @@
     const API_KEY = "rf_ebff3a32283eff559cb1e8bf0315e0188662f5937467c635";
     const API_BASE = "https://railfeed.co.uk";
 
+    // Exact station coordinates from RailFeed
+    const COORDS = {
+      THW: { lat: 52.5058, lon: -1.9652 },
+      TYS: { lat: 52.4546, lon: -1.8377 }
+    };
+    const NEAR_STATION_KM = 3.0;
+
     const state = {
       from: new Date().getHours() >= 12 ? "TYS" : "THW",
       to: new Date().getHours() >= 12 ? "THW" : "TYS",
+      manualOverride: false,
+      modeLabel: "Time",
       directCache: {}
     };
+
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function detectLocationDirection() {
+      return new Promise((resolve) => {
+        if (state.manualOverride || !("geolocation" in navigator)) {
+          resolve(false);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            const dThw = distanceKm(latitude, longitude, COORDS.THW.lat, COORDS.THW.lon);
+            const dTys = distanceKm(latitude, longitude, COORDS.TYS.lat, COORDS.TYS.lon);
+
+            if (dTys <= NEAR_STATION_KM && dTys < dThw) {
+              state.from = "TYS";
+              state.to = "THW";
+              state.modeLabel = `GPS (${dTys.toFixed(1)}km)`;
+              resolve(true);
+            } else if (dThw <= NEAR_STATION_KM && dThw < dTys) {
+              state.from = "THW";
+              state.to = "TYS";
+              state.modeLabel = `GPS (${dThw.toFixed(1)}km)`;
+              resolve(true);
+            } else {
+              state.modeLabel = "Time";
+              resolve(false);
+            }
+          },
+          () => {
+            state.modeLabel = "Time";
+            resolve(false);
+          },
+          { enableHighAccuracy: false, timeout: 4500, maximumAge: 60000 }
+        );
+      });
+    }
 
     function shortHM(t) {
       if (!t || typeof t !== "string") return "--:--";
@@ -339,14 +395,17 @@
       `).join("");
     }
 
-    async function refresh() {
+    async function refresh(checkGps = false) {
+      if (checkGps) {
+        await detectLocationDirection();
+      }
       updateUI();
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       try {
         setNotice("");
         const rows = await fetchTrains();
         renderRows(rows);
-        document.getElementById("syncText").textContent = `Updated ${now}`;
+        document.getElementById("syncText").textContent = `${state.modeLabel} · ${now}`;
       } catch (e) {
         setNotice(e.message, true);
         document.getElementById("syncText").textContent = `Error · ${now}`;
@@ -354,16 +413,18 @@
     }
 
     document.getElementById("flipBtn").addEventListener("click", () => {
+      state.manualOverride = true;
+      state.modeLabel = "Manual";
       const oldFrom = state.from;
       state.from = state.to;
       state.to = oldFrom;
-      refresh();
+      refresh(false);
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", refresh);
+    document.getElementById("refreshBtn").addEventListener("click", () => refresh(true));
 
-    refresh();
-    setInterval(refresh, 60000);
+    refresh(true);
+    setInterval(() => refresh(false), 60000);
   </script>
 </body>
 </html>
